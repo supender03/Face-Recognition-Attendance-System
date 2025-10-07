@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Recognition Result</title>
+    <style>
+        :root {
+            --primary-color: #1e88e5;
+            --primary-dark: #0d1e36;
+            --primary-darker: #0a1522;
+            --accent-color: #00c8ff;
+            --success-color: #28d17c;
+            --danger-color: #ff5252;
+            --text-light: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --shadow: 0 10px 30px rgba(0,0,0,0.25);
+            --card-radius: 16px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary-darker) 0%, var(--primary-dark) 100%);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: var(--primary-dark);
+            border-radius: var(--card-radius);
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 700px;
+            overflow: hidden;
+            border: 1px solid var(--accent-color);
+        }
+        
+        .header {
+            background: var(--primary-dark);
+            color: var(--accent-color);
+            padding: 25px 30px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .header h2 {
+            font-weight: 600;
+            font-size: 26px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            opacity: 0.8;
+            font-size: 16px;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .status-box {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 22px;
+            font-weight: 500;
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        .status.unknown {
+            border-left: 5px solid var(--danger-color);
+            color: var(--danger-color);
+        }
+        
+        .status.known {
+            border-left: 5px solid var(--success-color);
+            color: var(--success-color);
+        }
+        
+        .image-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 35px;
+        }
+        
+        .image-box {
+            text-align: center;
+            flex: 1;
+            min-width: 220px;
+            transition: all 0.3s ease;
+        }
+        
+        .image-box:hover {
+            transform: translateY(-5px);
+        }
+        
+        .image-box p {
+            margin-bottom: 12px;
+            font-weight: 500;
+            color: var(--accent-color);
+        }
+        
+        .image-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            height: auto;
+            max-height: 300px;
+        }
+        
+        img {
+            width: 100%;
+            height: auto;
+            max-height: 300px;
+            object-fit: contain;
+            display: block;
+            transition: transform 0.3s ease;
+            background-color: rgba(0, 0, 0, 0.2);
+            padding: 5px;
+        }
+        
+        .image-container:hover img {
+            transform: scale(1.03);
+        }
+        
+        .back-button {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(30, 136, 229, 0.3);
+        }
+        
+        .back-button:hover {
+            background-color: var(--accent-color);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 200, 255, 0.4);
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        @media (max-width: 600px) {
+            .image-row {
+                flex-direction: column;
+            }
+            
+            .image-box {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>Face Recognition</h2>
+            <p>Upload image to verify identity & mark attendance</p>
+        </div>
+        
+        <div class="content">
+            <div class="status-box status {{ 'unknown' if name == 'Unknown' else 'known' }}">
+                <span class="icon">
+                    {% if name == 'Unknown' %}
+                    ⚠️
+                    {% else %}
+                    ✓
+                    {% endif %}
+                </span>
+                <span class="text">{{ name }}</span>
+            </div>
+            
+            <div class="image-row">
+                {% if uploaded_image %}
+                <div class="image-box">
+                    <p>Uploaded Image</p>
+                    <div class="image-container">
+                        <img src="{{ url_for('static', filename=uploaded_image.split('static/')[-1]) }}" alt="Uploaded">
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if matched_image %}
+                <div class="image-box">
+                    <p>Matched Image</p>
+                    <div class="image-container">
+                        <img src="{{ url_for('static', filename=matched_image.split('static/')[-1]) }}" alt="Matched">
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="footer">
+                <a href="{{ url_for('index') }}" class="back-button">← Back to Home</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
